@@ -1,3 +1,11 @@
+let number1, number2, answer;
+let question = 1;
+let attempt = 1;
+const TOTAL_QUESTIONS = 10;
+const TOTAL_ATTEMPTS = 3;
+let math = "add";
+let difficulty = "easy";
+
 let i;
 const audioElements = document.querySelectorAll("audio");
 
@@ -92,15 +100,28 @@ function playRandomClick() {
 // GANE MECHANICS
 //
 
+function startGame() {
+    hide(sidebar.startForm);
+    show(sidebar.nextForm);
+}
+
 function setup() {
     i = 0;
     while (i < allButtons.length) {
         let button = allButtons[i];
         button.addEventListener("click", playRandomClick);
+
+        if (button.id === "startButton") {
+            button.addEventListener("click", startGame);
+        }
         i++;
     }
 
     hideAllDisplayElements();
     disableCalcButtons();
+
+    hide(sidebar.win);
+    // sidebarElements[1].classList.add("hide");
+    hide(sidebar.nextForm);
 }
 setup();
