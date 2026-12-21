@@ -108,6 +108,15 @@ function show(element) {
 // EVENT LISTENERS
 //
 
+function changeSettings(event) {
+    if (event.target.name === "operator") {
+        math = event.target.value;
+    }
+    if (event.target.name === "difficulty") {
+        difficulty = event.target.value;
+    }
+}
+
 function pressButton(event) {
     let button = event.target;
     let buttonText = button.textContent;
@@ -134,13 +143,18 @@ function playRandomClick() {
 //
 
 function answerQuestion() {
-    let guess = Number.parseInt( display.guess.textContent );
+    if (display.guess.textContent === "") {
+        return;
+    }
+
+    let guess = Number.parseInt(display.guess.textContent);
     if (guess === answer) {
         // If we are correct!
         if (attempt === 1) {
             score++;
             sidebar.score.textContent = score;
         }
+        hide(display.try);
         show(display.correct);
         disableCalcButtons();
         sidebar.nextButton.disabled = false;
@@ -168,7 +182,8 @@ function answerQuestion() {
         }
     }
 
-    if(question > TOTAL_QUESTIONS) {
+    if (question > TOTAL_QUESTIONS) {
+        // Swap forms.
         hide(sidebar.nextForm);
         hide(sidebar.startForm);
     }
@@ -213,7 +228,28 @@ function nextQuestion() {
         number2 = randomInteger(low, high);
         answer = number1 + number2;
     }
+    if (math === "subtract") {
+        number1 = randomInteger(low, high);
+        number2 = randomInteger(low, high);
+        if (number2 > number1) {
+            let oldNumber1 = number1;
+            number1 = number2;
+            number2 = oldNumber1;
+        }
+        answer = number1 - number2;
+    }
+    if (math === "multiply") {
+        number1 = randomInteger(low, high);
+        number2 = randomInteger(low, high);
+        answer = number1 * number2;
+    }
+    if (math === "divide") {
+        number2 = randomInteger(low, high);
+        answer = randomInteger(low, high);
+        number1 = number2 * answer;
+    }
 
+    // Display the math problem.
     display.number1.textContent = number1;
     display.number2.textContent = number2;
     display.answer.textContent = answer;
@@ -224,8 +260,11 @@ function nextQuestion() {
     show(display.equal);
     show(display.guess);
     enableClacButtons();
-
 }
+
+//
+// LOAD GAME
+//
 
 function setup() {
     // Add event listeners to buttons.
@@ -249,15 +288,16 @@ function setup() {
     i = 0;
     while (i < calcButtons.length) {
         calcButtons[i].addEventListener("click", pressButton);
-
         i++;
     }
+
+    sidebar.startForm.addEventListener("change", changeSettings);
 
     hideAllDisplayElements();
     disableCalcButtons();
 
+    // Setup sidebar
     hide(sidebar.win);
-    // sidebarElements[1].classList.add("hide");
     hide(sidebar.nextForm);
 }
 setup();
